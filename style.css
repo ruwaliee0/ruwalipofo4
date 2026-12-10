@@ -1607,15 +1607,23 @@ body.cursor-hover .cursor-outline {
   padding: 1rem;
 }
 
-/* Modern Card Design */
+/* Modern Card Design - Responsive for both Phone & Desktop */
 .auth-modal-card {
   background: #ffffff;
-  width: 100%;
-  max-width: 420px;
+  width: calc(100% - 32px); /* मोबाइलमा दायाँ-बायाँ १६px ग्याप छोड्छ */
+  max-width: 400px; /* डेस्कटप र फोन दुवैको लागि बेस्ट स्ट्यान्डर्ड साइज */
+  margin: 20px auto; /* सधैं स्क्रिनको बीचमा राख्छ */
   border-radius: 20px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   overflow: hidden;
+  box-sizing: border-box;
   animation: modalFadeIn 0.4s ease-out;
+}
+
+.auth-modal-card *,
+.auth-modal-card *::before,
+.auth-modal-card *::after {
+  box-sizing: border-box; /* यसले कार्ड भित्रको साइजलाई बाहिर जान दिँदैन र अरू कोडलाई असर गर्दैन */
 }
 
 @keyframes modalFadeIn {
@@ -1632,7 +1640,7 @@ body.cursor-hover .cursor-outline {
 
 .auth-tab {
   flex: 1;
-  padding: 18px 0;
+  padding: 16px 0;
   border: none;
   background: transparent;
   font-size: 0.95rem;
@@ -1652,7 +1660,7 @@ body.cursor-hover .cursor-outline {
 /* Form Sections */
 .auth-section {
   display: none;
-  padding: 32px;
+  padding: 28px 26px; /* फोन र डेस्कटप दुवैमा मिल्ने सन्तुलित प्याडिङ */
   animation: fadeIn 0.3s ease-in-out;
 }
 
@@ -1667,7 +1675,7 @@ body.cursor-hover .cursor-outline {
 
 /* Headers & Text */
 .auth-header h2 {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   color: #0f172a;
   margin: 0 0 6px 0;
 }
@@ -1675,7 +1683,7 @@ body.cursor-hover .cursor-outline {
 .auth-header p {
   font-size: 0.875rem;
   color: #64748b;
-  margin: 0 0 24px 0;
+  margin: 0 0 22px 0;
 }
 
 /* Social & Input Buttons */
@@ -1711,7 +1719,7 @@ body.cursor-hover .cursor-outline {
   display: flex;
   align-items: center;
   text-align: center;
-  margin: 24px 0;
+  margin: 20px 0;
 }
 .auth-divider::before, .auth-divider::after {
   content: '';
@@ -1729,11 +1737,11 @@ body.cursor-hover .cursor-outline {
 /* Inputs & Submit */
 .auth-form input {
   width: 100%;
-  padding: 14px 16px;
-  margin-bottom: 16px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  font-size: 0.95rem;
+  font-size: 16px; /* 16px राख्दा iPhone/मोबाइलमा इनपुट क्लिक गर्दा स्क्रिन अटो-जुम हुँदैन */
   transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
 }
@@ -1765,17 +1773,26 @@ body.cursor-hover .cursor-outline {
   transform: scale(0.98);
 }
 
-/* Responsive adjustments */
+/* Responsive adjustments for very small phones */
 @media (max-width: 480px) {
-  .auth-section { padding: 24px 20px; }
-  .auth-header h2 { font-size: 1.35rem; }
+  .auth-modal-card {
+    width: calc(100% - 24px);
+    max-width: 380px;
+  }
+  .auth-section {
+    padding: 22px 18px;
+  }
+  .auth-header h2 {
+    font-size: 1.3rem;
+  }
 }
-/*  CSS  style.css 
+
+/* Forgot Password */
 #forgotPasswordLink,
 .forgot-password-container {
   display: none !important;
 }
-/* Forgot Password  */
+
 #loginForm .forgot-password-container,
 .auth-modal .forgot-password-container {
   display: flex !important;
@@ -1789,7 +1806,7 @@ body.cursor-hover .cursor-outline {
   position: relative !important;
 }
 
-/* Designandsize */
+/* Design and size */
 #loginForm .forgot-password-container a,
 .auth-modal .forgot-password-container a {
   font-size: 14px !important;
