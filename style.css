@@ -1610,13 +1610,13 @@ body.cursor-hover .cursor-outline {
 /* Modern Card Design - Simple & Best Width/Height for All Phones */
 .auth-modal-card {
   background: #ffffff;
-  width: 90%; /* जुनसुकै फोनमा स्क्रिनको ९०% चौडाइ लिन्छ */
-  max-width: 360px; /* फोन र डेस्कटप दुवैमा सिम्पल र बेस्ट चौडाइ */
-  max-height: 88vh; /* सानो फोनमा पनि स्क्रिनभन्दा अग्लो हुँदैन */
+  width: 90%;
+  max-width: 360px;
+  max-height: 88vh;
   margin: 16px auto;
   border-radius: 18px;
   box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.22);
-  overflow-y: auto; /* भित्रको कन्टेन्ट धेरै भए कार्ड भित्रै मजाले स्क्रोल हुन्छ */
+  overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
   animation: modalFadeIn 0.35s ease-out;
@@ -1642,7 +1642,7 @@ body.cursor-hover .cursor-outline {
 
 .auth-tab {
   flex: 1;
-  padding: 13px 0; /* सिम्पल र कम्प्याक्ट हाइट */
+  padding: 13px 0;
   border: none;
   background: transparent;
   font-size: 0.92rem;
@@ -1662,7 +1662,7 @@ body.cursor-hover .cursor-outline {
 /* Form Sections */
 .auth-section {
   display: none;
-  padding: 20px; /* सबै फोनमा एकनासको सन्तुलित स्पेस */
+  padding: 20px;
   animation: fadeIn 0.3s ease-in-out;
 }
 
@@ -1743,7 +1743,7 @@ body.cursor-hover .cursor-outline {
   margin-bottom: 12px;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  font-size: 16px; /* फोनमा क्लिक गर्दा स्क्रिन जुम हुन दिँदैन */
+  font-size: 16px;
   transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
 }
