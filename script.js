@@ -704,7 +704,7 @@ const TIME_AD_CONFIG = {
       message: "Sweet dreams, sleep peacefully and have a wonderful night!",
       photos: [
         {
-          url: "img/finaliest.png",
+          url: "img//workspaces/ruwalipofo4/omom.png",
           alt: "Night photo 1 - starry night sky"
         },
         {
