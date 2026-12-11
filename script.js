@@ -708,7 +708,7 @@ const TIME_AD_CONFIG = {
           alt: "Night photo 1"
         },
         {
-          url: "img/finalies.jpg",
+          url: "finaliest.png",
           alt: "Night photo 2 - peaceful night view"
         }
       ]
