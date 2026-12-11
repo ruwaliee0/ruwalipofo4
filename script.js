@@ -583,3 +583,589 @@ document.addEventListener("DOMContentLoaded", () => {
     if (skipBtn) skipBtn.onclick = closeAdvertisement;
     if (cancelBtn) cancelBtn.onclick = closeAdvertisement;
 });
+/**
+ * ============================================================================
+ * TIME-BASED GREETING & ADVERTISEMENT POPUP — CONFIGURATION & ENGINE
+ * ============================================================================
+ * - Nepal time zone (Asia/Kathmandu, UTC+05:45) detection, date & live clock
+ * - Morning, Afternoon, Evening & Night greetings + themes
+ * - Serial 3-second rotation of 2 photos per time period
+ * - Direct WhatsApp circle icon chat link with your number & pre-filled text
+ */
+
+const TIME_AD_CONFIG = {
+  // Master enable/disable switch
+  enabled: true,
+
+  // Fixed Nepal timezone (UTC+05:45) — never uses visitor device timezone
+  timeZone: "Asia/Kathmandu",
+
+  // Popup delay in milliseconds on page load / refresh
+  delayMs: 400,
+
+  // Closing behavior
+  closeOnOverlayClick: true,
+  closeOnEscapeKey: true,
+
+  // Display frequency:
+  //   "always"   -> Show on every website load & page refresh
+  //   "session"  -> Show once per browser session (sessionStorage)
+  //   "interval" -> Show once per 'intervalMinutes' window (localStorage)
+  frequencyMode: "always",
+  intervalMinutes: 60,
+  storageKey: "nepal_time_ad_popup_v1",
+
+  // Per-period serial photo rotation (every 3000ms = 3 seconds)
+  periodPhotoRotation: {
+    enabled: true,
+    intervalMs: 3000,
+    pauseOnHover: true,
+    showCounter: true
+  },
+
+  // Optional offline folder prefix (set useFolderPrefix: true to prepend folderPath)
+  offlineFolder: {
+    useFolderPrefix: false,
+    folderPath: "img"
+  },
+
+  // Fallback image if any photo fails to load
+  fallbackImageUrl: "img/finaliest.png",
+
+  // Advertisement details
+  adTitle: "HELLO!! pretty stranger how can I help you?",
+  adDescription:
+    "I have a solution for your problem. Let's connect and discuss how I can assist you. Click the button below to reach out via WhatsApp.",
+  
+
+  // Direct WhatsApp Circle Button Configuration
+  // Enter country code + number WITHOUT '+' or spaces 
+  whatsapp: {
+    enabled: true,
+    phoneNumber: "9840883973", 
+    defaultMessage: " I want to connect with you.",
+    includeCurrentGreeting: true
+  },
+
+  // Optional secondary link (leave empty "" to hide)
+  secondaryLinkText: "Follow on Instagram",
+  secondaryLinkUrl: "https://instagram.com",
+
+  // Time-period greetings, messages, and 2 photos per period
+  periods: {
+    morning: {
+      label: "Morning",
+      heading: "Good Morning, Pretty Stranger! ",
+      message: "Have a beautiful day ahead. Keep smiling and stay happy!",
+      photos: [
+        {
+          url: "img/finaliest.png",
+          alt: "Morning photo 1 - fresh flowers in soft light"
+        },
+        {
+          url: "img/finalies.jpg",
+          alt: "Morning photo 2 - sunrise glow over nature"
+        }
+      ]
+    },
+    afternoon: {
+      label: "Afternoon",
+      heading: "Good Afternoon, Pretty Stranger! ",
+      message: "Hope your day is going wonderfully. Have a lovely afternoon!",
+      photos: [
+        {
+          url: "img/finaliest.png",
+          alt: "Afternoon photo 1 - bright sunny sky"
+        },
+        {
+          url: "img/finalies.jpg",
+          alt: "Afternoon photo 2 - sunlit landscape"
+        }
+      ]
+    },
+    evening: {
+      label: "Evening",
+      heading: "Good Evening, Pretty Stranger! ",
+      message: "Relax, smile and enjoy the beautiful moments of your evening!",
+      photos: [
+        {
+          url: "img/finaliest.png",
+          alt: "Evening photo 1 - warm sunset reflection"
+        },
+        {
+          url: "img/finalies.jpg",
+          alt: "Evening photo 2 - golden dusk horizon"
+        }
+      ]
+    },
+    night: {
+      label: "Night",
+      heading: "Good Night, Pretty Stranger! ",
+      message: "Sweet dreams, sleep peacefully and have a wonderful night!",
+      photos: [
+        {
+          url: "img/finaliest.png",
+          alt: "Night photo 1 - starry night sky"
+        },
+        {
+          url: "img/finalies.jpg",
+          alt: "Night photo 2 - peaceful night view"
+        }
+      ]
+    }
+  }
+};
+
+(function runTimeBasedAdPopup() {
+  "use strict";
+
+  const overlay = document.getElementById("tbaOverlay");
+  const card = document.getElementById("tbaCard");
+  const closeBtn = document.getElementById("tbaCloseBtn");
+  const imageEl = document.getElementById("tbaImage");
+  const imageLinkEl = document.getElementById("tbaImageLink");
+  const dateEl = document.getElementById("tbaNepalDate");
+  const clockEl = document.getElementById("tbaNepalClock");
+  const headingEl = document.getElementById("tbaGreetingHeading");
+  const messageEl = document.getElementById("tbaGreetingMessage");
+  const adTitleEl = document.getElementById("tbaAdTitle");
+  const adDescEl = document.getElementById("tbaAdDescription");
+  const ctaBtnEl = document.getElementById("tbaCtaBtn");
+  const whatsappBtnEl = document.getElementById("tbaWhatsappBtn");
+  const secondaryLinkEl = document.getElementById("tbaSecondaryLink");
+  const reopenBtnEl = document.getElementById("tbaReopenBtn");
+
+  if (!overlay || !card) return;
+
+  const mediaWrapper = imageEl ? imageEl.closest(".tba-media-wrap") : null;
+  let activePeriodKey = null;
+  let periodTimerId = null;
+  let fadeTimerId = null;
+  let currentPhotoIndex = 0;
+  let isRotationPaused = false;
+  let photoCounterEl = null;
+  const failedUrls = new Set();
+
+  function resolvePhotoUrl(rawUrl) {
+    if (typeof rawUrl !== "string") return "";
+    const trimmed = rawUrl.trim().replace(/\\/g, "/");
+    if (!trimmed) return "";
+
+    if (/^(https?:\/\/|data:|blob:)/i.test(trimmed)) {
+      return trimmed;
+    }
+
+    const folderCfg = TIME_AD_CONFIG.offlineFolder;
+    if (folderCfg && folderCfg.useFolderPrefix) {
+      const cleanFolder = String(folderCfg.folderPath || "img")
+        .trim()
+        .replace(/^\/+|\/+$/g, "");
+      const cleanFile = trimmed.replace(/^\/+/, "");
+      if (cleanFolder && !cleanFile.startsWith(`${cleanFolder}/`)) {
+        return `${cleanFolder}/${cleanFile}`;
+      }
+    }
+
+    return trimmed.replace(/^\/+/, "");
+  }
+
+  function getPhotosForPeriod(periodKey) {
+    const periodCfg = TIME_AD_CONFIG.periods[periodKey];
+    if (!periodCfg || !Array.isArray(periodCfg.photos)) return [];
+
+    return periodCfg.photos
+      .map((item, idx) => {
+        if (typeof item === "string") {
+          return {
+            url: resolvePhotoUrl(item),
+            alt: `${periodCfg.label || periodKey} photo ${idx + 1}`
+          };
+        }
+        if (item && typeof item.url === "string") {
+          return {
+            url: resolvePhotoUrl(item.url),
+            alt: item.alt || `${periodCfg.label || periodKey} photo ${idx + 1}`
+          };
+        }
+        return null;
+      })
+      .filter((entry) => entry && entry.url !== "");
+  }
+
+  function ensurePhotoCounter() {
+    if (!mediaWrapper || !TIME_AD_CONFIG.periodPhotoRotation.showCounter) return null;
+    if (!photoCounterEl) {
+      photoCounterEl = document.createElement("span");
+      photoCounterEl.className = "tba-slide-indicator";
+      mediaWrapper.appendChild(photoCounterEl);
+    }
+    return photoCounterEl;
+  }
+
+  function setImageSource(src, altText) {
+    if (!imageEl) return;
+    if (mediaWrapper) mediaWrapper.style.display = "";
+
+    imageEl.alt = altText || TIME_AD_CONFIG.adTitle;
+    imageEl.onerror = function onPrimaryImageError() {
+      failedUrls.add(src);
+      const fallback = resolvePhotoUrl(TIME_AD_CONFIG.fallbackImageUrl);
+      if (fallback && src !== fallback && !failedUrls.has(fallback)) {
+        imageEl.onerror = function onFallbackError() {
+          if (mediaWrapper) mediaWrapper.style.display = "none";
+        };
+        imageEl.src = fallback;
+      } else if (mediaWrapper) {
+        mediaWrapper.style.display = "none";
+      }
+    };
+    imageEl.src = src;
+    imageEl.classList.remove("is-fading");
+  }
+
+  function renderPeriodPhoto(periodKey, index, instant = false) {
+    const photos = getPhotosForPeriod(periodKey);
+    if (!imageEl || photos.length === 0) return;
+
+    const total = photos.length;
+    currentPhotoIndex = ((index % total) + total) % total;
+    const item = photos[currentPhotoIndex];
+
+    const counter = ensurePhotoCounter();
+    if (counter) {
+      counter.textContent = `${currentPhotoIndex + 1} / ${total}`;
+      counter.style.display = total > 1 ? "" : "none";
+    }
+
+    if (fadeTimerId) {
+      clearTimeout(fadeTimerId);
+      fadeTimerId = null;
+    }
+
+    if (instant) {
+      setImageSource(item.url, item.alt);
+    } else {
+      imageEl.classList.add("is-fading");
+      fadeTimerId = setTimeout(() => {
+        setImageSource(item.url, item.alt);
+      }, 180);
+    }
+  }
+
+  function stopPeriodPhotoRotation() {
+    if (periodTimerId) {
+      clearInterval(periodTimerId);
+      periodTimerId = null;
+    }
+    if (fadeTimerId) {
+      clearTimeout(fadeTimerId);
+      fadeTimerId = null;
+    }
+  }
+
+  function startPeriodPhotoRotation(periodKey) {
+    stopPeriodPhotoRotation();
+
+    const rotCfg = TIME_AD_CONFIG.periodPhotoRotation;
+    const photos = getPhotosForPeriod(periodKey);
+    if (photos.length === 0) return;
+
+    photos.forEach((p) => {
+      if (!failedUrls.has(p.url)) {
+        const pre = new Image();
+        pre.src = p.url;
+      }
+    });
+
+    currentPhotoIndex = 0;
+    renderPeriodPhoto(periodKey, 0, true);
+
+    if (rotCfg && rotCfg.enabled && photos.length > 1) {
+      periodTimerId = setInterval(() => {
+        if (!isRotationPaused && overlay.classList.contains("is-open")) {
+          renderPeriodPhoto(periodKey, currentPhotoIndex + 1, false);
+        }
+      }, Math.max(1000, rotCfg.intervalMs || 3000));
+    }
+  }
+
+  function getNepalHour24(nowDate) {
+    const hourFormatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: TIME_AD_CONFIG.timeZone,
+      hour: "2-digit",
+      hour12: false
+    });
+    const parts = hourFormatter.formatToParts(nowDate);
+    const hourPart = parts.find((part) => part.type === "hour");
+    return hourPart ? parseInt(hourPart.value, 10) : 0;
+  }
+
+  function getPeriodKeyFromHour(hour24) {
+    if (hour24 >= 5 && hour24 <= 11) return "morning";
+    if (hour24 >= 12 && hour24 <= 16) return "afternoon";
+    if (hour24 >= 17 && hour24 <= 19) return "evening";
+    return "night";
+  }
+
+  function buildWhatsappUrl(periodKey) {
+    const waCfg = TIME_AD_CONFIG.whatsapp;
+    if (!waCfg || !waCfg.enabled) return "";
+
+    const digitsOnly = String(waCfg.phoneNumber || "").replace(/\D/g, "");
+    if (!digitsOnly) return "";
+
+    const periodCfg = TIME_AD_CONFIG.periods[periodKey];
+    const greetingPrefix =
+      waCfg.includeCurrentGreeting && periodCfg && periodCfg.heading
+        ? `${periodCfg.heading} `
+        : "";
+    const bodyText =
+      typeof waCfg.defaultMessage === "string" ? waCfg.defaultMessage.trim() : "";
+    const finalText = `${greetingPrefix}${bodyText}`.trim();
+
+    return finalText
+      ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(finalText)}`
+      : `https://wa.me/${digitsOnly}`;
+  }
+
+  function syncWhatsappLink(periodKey) {
+    if (!whatsappBtnEl) return;
+    const waUrl = buildWhatsappUrl(periodKey);
+    if (waUrl) {
+      whatsappBtnEl.href = waUrl;
+      whatsappBtnEl.target = "_blank";
+      whatsappBtnEl.rel = "noopener noreferrer";
+      whatsappBtnEl.style.display = "";
+    } else {
+      whatsappBtnEl.style.display = "none";
+    }
+  }
+
+  function updateNepalClockAndDate(nowDate) {
+    if (dateEl) {
+      dateEl.textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone: TIME_AD_CONFIG.timeZone,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }).format(nowDate);
+    }
+
+    if (clockEl) {
+      const formattedTime = new Intl.DateTimeFormat("en-US", {
+        timeZone: TIME_AD_CONFIG.timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      }).format(nowDate);
+
+      clockEl.textContent = `${formattedTime} NPT`;
+    }
+  }
+
+  function applyPeriodState(periodKey, forceRefresh = false) {
+    const periodConfig = TIME_AD_CONFIG.periods[periodKey];
+    if (!periodConfig) return;
+
+    const periodChanged = periodKey !== activePeriodKey;
+    if (!forceRefresh && !periodChanged) return;
+
+    activePeriodKey = periodKey;
+    card.setAttribute("data-period", periodKey);
+
+    if (headingEl) headingEl.textContent = periodConfig.heading;
+    if (messageEl) messageEl.textContent = periodConfig.message;
+
+    syncWhatsappLink(periodKey);
+
+    if (overlay.classList.contains("is-open") || forceRefresh) {
+      startPeriodPhotoRotation(periodKey);
+    }
+  }
+
+  function populateStaticAdFields() {
+    if (adTitleEl) adTitleEl.textContent = TIME_AD_CONFIG.adTitle;
+    if (adDescEl) {
+      adDescEl.textContent = TIME_AD_CONFIG.adDescription;
+      adDescEl.style.display = TIME_AD_CONFIG.adDescription.trim() ? "" : "none";
+    }
+    if (ctaBtnEl) ctaBtnEl.textContent = TIME_AD_CONFIG.buttonText;
+
+    const target = TIME_AD_CONFIG.openInNewTab ? "_blank" : "_self";
+    const hasMainUrl =
+      typeof TIME_AD_CONFIG.destinationUrl === "string" &&
+      TIME_AD_CONFIG.destinationUrl.trim() !== "" &&
+      TIME_AD_CONFIG.destinationUrl !== "#";
+
+    if (ctaBtnEl) {
+      if (hasMainUrl) {
+        ctaBtnEl.href = TIME_AD_CONFIG.destinationUrl;
+        ctaBtnEl.target = target;
+        ctaBtnEl.style.display = "";
+      } else {
+        ctaBtnEl.style.display = "none";
+      }
+    }
+
+    if (imageLinkEl) {
+      if (hasMainUrl) {
+        imageLinkEl.href = TIME_AD_CONFIG.destinationUrl;
+        imageLinkEl.target = target;
+      } else {
+        imageLinkEl.removeAttribute("href");
+      }
+    }
+
+    if (secondaryLinkEl) {
+      const hasSecondary =
+        TIME_AD_CONFIG.secondaryLinkText &&
+        TIME_AD_CONFIG.secondaryLinkUrl &&
+        TIME_AD_CONFIG.secondaryLinkUrl.trim() !== "";
+
+      if (hasSecondary) {
+        secondaryLinkEl.textContent = TIME_AD_CONFIG.secondaryLinkText;
+        secondaryLinkEl.href = TIME_AD_CONFIG.secondaryLinkUrl;
+        secondaryLinkEl.target = target;
+        secondaryLinkEl.style.display = "";
+      } else {
+        secondaryLinkEl.style.display = "none";
+      }
+    }
+  }
+
+  function syncNepalTime(forceRefresh = false) {
+    const now = new Date();
+    updateNepalClockAndDate(now);
+    const hour24 = getNepalHour24(now);
+    const periodKey = getPeriodKeyFromHour(hour24);
+    applyPeriodState(periodKey, forceRefresh);
+  }
+
+  function shouldOpenPopup() {
+    if (!TIME_AD_CONFIG.enabled) return false;
+    if (TIME_AD_CONFIG.frequencyMode === "always") return true;
+
+    try {
+      if (TIME_AD_CONFIG.frequencyMode === "session") {
+        return sessionStorage.getItem(TIME_AD_CONFIG.storageKey) !== "shown";
+      }
+      if (TIME_AD_CONFIG.frequencyMode === "interval") {
+        const stored = localStorage.getItem(TIME_AD_CONFIG.storageKey);
+        if (!stored) return true;
+        const lastShown = parseInt(stored, 10);
+        const cooldownMs = TIME_AD_CONFIG.intervalMinutes * 60 * 1000;
+        return Date.now() - lastShown >= cooldownMs;
+      }
+    } catch (err) {
+      return true;
+    }
+
+    return true;
+  }
+
+  function recordPopupShown() {
+    try {
+      if (TIME_AD_CONFIG.frequencyMode === "session") {
+        sessionStorage.setItem(TIME_AD_CONFIG.storageKey, "shown");
+      } else if (TIME_AD_CONFIG.frequencyMode === "interval") {
+        localStorage.setItem(TIME_AD_CONFIG.storageKey, Date.now().toString());
+      }
+    } catch (err) {
+      // Ignore restricted storage mode
+    }
+  }
+
+  function openPopup(ignoreFrequency = false) {
+    if (!ignoreFrequency && !shouldOpenPopup()) return;
+
+    const now = new Date();
+    updateNepalClockAndDate(now);
+    const periodKey = getPeriodKeyFromHour(getNepalHour24(now));
+    activePeriodKey = periodKey;
+
+    const periodConfig = TIME_AD_CONFIG.periods[periodKey];
+    if (periodConfig) {
+      card.setAttribute("data-period", periodKey);
+      if (headingEl) headingEl.textContent = periodConfig.heading;
+      if (messageEl) messageEl.textContent = periodConfig.message;
+    }
+
+    syncWhatsappLink(periodKey);
+    document.body.classList.add("tba-lock-scroll");
+    overlay.setAttribute("aria-hidden", "false");
+
+    requestAnimationFrame(() => {
+      overlay.classList.add("is-open");
+      startPeriodPhotoRotation(periodKey);
+    });
+
+    if (!ignoreFrequency) {
+      recordPopupShown();
+    }
+  }
+
+  function closePopup() {
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("tba-lock-scroll");
+    stopPeriodPhotoRotation();
+  }
+
+  if (mediaWrapper && TIME_AD_CONFIG.periodPhotoRotation.pauseOnHover) {
+    mediaWrapper.addEventListener("mouseenter", () => {
+      isRotationPaused = true;
+    });
+    mediaWrapper.addEventListener("mouseleave", () => {
+      isRotationPaused = false;
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closePopup);
+  }
+
+  if (TIME_AD_CONFIG.closeOnOverlayClick) {
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) closePopup();
+    });
+  }
+
+  if (TIME_AD_CONFIG.closeOnEscapeKey) {
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && overlay.classList.contains("is-open")) {
+        closePopup();
+      }
+    });
+  }
+
+  if (reopenBtnEl) {
+    reopenBtnEl.addEventListener("click", () => openPopup(true));
+  }
+
+  function bootPopup() {
+    populateStaticAdFields();
+    syncNepalTime(true);
+
+    if (shouldOpenPopup()) {
+      setTimeout(() => {
+        openPopup(false);
+      }, Math.max(0, TIME_AD_CONFIG.delayMs));
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bootPopup();
+
+    setInterval(() => {
+      syncNepalTime(false);
+    }, 1000);
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && shouldOpenPopup()) {
+      openPopup(false);
+    }
+  });
+})();
