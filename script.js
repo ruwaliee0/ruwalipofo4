@@ -648,8 +648,7 @@ const TIME_AD_CONFIG = {
   },
 
   // Optional secondary link (leave empty "" to hide)
-  secondaryLinkText: "Follow on Instagram",
-  secondaryLinkUrl: "https://instagram.com",
+  
 
   // Time-period greetings, messages, and 2 photos per period
   periods: {
