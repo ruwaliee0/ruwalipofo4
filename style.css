@@ -2337,37 +2337,3 @@ body.tba-lock-scroll {
 .tba-slide-indicator {
   display: none !important;
 }
-/* LinkedIn Original Blue Circle Button (Same Size as WhatsApp Circle) */
-.tba-linkedin-circle {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: #0a66c2;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  text-decoration: none;
-  outline: none;
-  box-shadow: 0 4px 12px rgba(10, 102, 194, 0.32);
-  transition:
-    background-color 0.2s ease,
-    transform 0.16s ease,
-    box-shadow 0.2s ease;
-}
-
-.tba-linkedin-circle:hover,
-.tba-linkedin-circle:focus {
-  color: #ffffff;
-  background-color: #0855a3;
-  transform: translateY(-1px) scale(1.05);
-  box-shadow: 0 6px 16px rgba(10, 102, 194, 0.42);
-}
-
-.tba-li-logo {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
