@@ -657,7 +657,7 @@ const TIME_AD_CONFIG = {
   periods: {
     morning: {
       label: "Morning",
-      heading: "Good Morning, Pretty Stranger! ",
+      heading: "Good Morning, Reverence Folks! ",
       message: "Have a beautiful day ahead. Keep smiling and stay happy!",
       photos: [
         {
@@ -672,7 +672,7 @@ const TIME_AD_CONFIG = {
     },
     afternoon: {
       label: "Afternoon",
-      heading: "Good Afternoon, Pretty Stranger! ",
+      heading: "Good Afternoon, Reverence Folks! ",
       message: "Hope your day is going wonderfully. Have a lovely afternoon!",
       photos: [
         {
@@ -687,7 +687,7 @@ const TIME_AD_CONFIG = {
     },
     evening: {
       label: "Evening",
-      heading: "Good Evening, Pretty Stranger! ",
+      heading: "Good Evening, Reverence Folks! ",
       message: "Relax, smile and enjoy the beautiful moments of your evening!",
       photos: [
         {
@@ -702,7 +702,7 @@ const TIME_AD_CONFIG = {
     },
     night: {
       label: "Night",
-      heading: "Good Night, Pretty Stranger!",
+      heading: "Good Night, Reverence Folks!",
       message: "Sweet dreams, sleep peacefully and have a wonderful night!",
       photos: [
         {
