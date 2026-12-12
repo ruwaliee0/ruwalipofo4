@@ -633,7 +633,7 @@ const TIME_AD_CONFIG = {
   fallbackImageUrl: "",
 
   // Advertisement details
-  adTitle: "HELLO!! pretty stranger how can I help you?",
+  adTitle: " How can I help you?",
   adDescription:
     "I have a solution for your problem. Let's connect and discuss how I can assist you. Click the button below to reach out via WhatsApp.",
   buttonText: "Visit Now",
