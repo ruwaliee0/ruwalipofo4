@@ -660,10 +660,7 @@ const TIME_AD_CONFIG = {
       heading: "Good Morning, Reverence Folks! ",
       message: "Have a beautiful day ahead. Keep smiling and stay happy!",
       photos: [
-        {
-          url: "finaliest.png",
-          alt: "Morning photo 1 - fresh flowers in soft light"
-        },
+        
         {
           url: "omom.png",
           alt: "Morning photo 2 - sunrise glow over nature"
@@ -679,10 +676,7 @@ const TIME_AD_CONFIG = {
           url: "omom.png",
           alt: "Afternoon photo 1 - bright sunny sky"
         },
-        {
-          url: "finaliest.png",
-          alt: "Afternoon photo 2 - sunlit landscape"
-        }
+        
       ]
     },
     evening: {
