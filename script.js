@@ -661,7 +661,7 @@ const TIME_AD_CONFIG = {
       message: "Have a beautiful day ahead. Keep smiling and stay happy!",
       photos: [
         {
-          url: "bandipur-sunrise-himalaya-view.jpg",
+          url: "",
           alt: "Morning photo 1 - fresh flowers in soft light"
         },
         {
