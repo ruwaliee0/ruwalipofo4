@@ -680,7 +680,7 @@ const TIME_AD_CONFIG = {
           alt: "Afternoon photo 1 - bright sunny sky"
         },
         {
-          url: "/workspaces/ruwalipofo4/bandipur-sunrise-himalaya-view.jpg",
+          url: "workspaces/ruwalipofo4/bandipur-sunrise-himalaya-view.jpg",
           alt: "Afternoon photo 2 - sunlit landscape"
         }
       ]
