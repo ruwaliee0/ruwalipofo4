@@ -765,7 +765,7 @@ const TIME_AD_CONFIG = {
     return trimmed.replace(/^\/+/, "");
   }
 
-  function getPhotosForPeriod(periodKey) {
+ function getPhotosForPeriod(periodKey) {
     const periodCfg = TIME_AD_CONFIG.periods[periodKey];
     if (!periodCfg || !Array.isArray(periodCfg.photos)) return [];
 
@@ -944,6 +944,27 @@ const TIME_AD_CONFIG = {
     }
   }
 
+  function syncLinkedinLink() {
+    const linkedinBtnEl = document.getElementById("tbaLinkedinBtn");
+    if (!linkedinBtnEl) return;
+
+    const liCfg = TIME_AD_CONFIG.linkedin;
+    const isEnabled = !liCfg || liCfg.enabled !== false;
+    const rawUrl =
+      liCfg && typeof liCfg.profileUrl === "string" && liCfg.profileUrl.trim()
+        ? liCfg.profileUrl.trim()
+        : "https://www.linkedin.com/in/ruwaliees01";
+
+    if (isEnabled && rawUrl) {
+      linkedinBtnEl.href = rawUrl;
+      linkedinBtnEl.target = "_blank";
+      linkedinBtnEl.rel = "noopener noreferrer";
+      linkedinBtnEl.style.display = "";
+    } else {
+      linkedinBtnEl.style.display = "none";
+    }
+  }
+
   function updateNepalClockAndDate(nowDate) {
     if (dateEl) {
       dateEl.textContent = new Intl.DateTimeFormat("en-US", {
@@ -982,6 +1003,7 @@ const TIME_AD_CONFIG = {
     if (messageEl) messageEl.textContent = periodConfig.message;
 
     syncWhatsappLink(periodKey);
+    syncLinkedinLink();
 
     if (overlay.classList.contains("is-open") || forceRefresh) {
       startPeriodPhotoRotation(periodKey);
@@ -1039,6 +1061,8 @@ const TIME_AD_CONFIG = {
         secondaryLinkEl.style.display = "none";
       }
     }
+
+    syncLinkedinLink();
   }
 
   function syncNepalTime(forceRefresh = false) {
@@ -1099,6 +1123,7 @@ const TIME_AD_CONFIG = {
     }
 
     syncWhatsappLink(periodKey);
+    syncLinkedinLink();
     document.body.classList.add("tba-lock-scroll");
     overlay.setAttribute("aria-hidden", "false");
 
