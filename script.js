@@ -577,7 +577,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function closeAdvertisement() {
         if (adScreen) adScreen.style.display = "none";
-        if (loginSection) loginSection.style.display = "block"; // Login section dekhauxa
+        if (loginSection) loginSection.style.display = "block"; 
     }
 
     if (skipBtn) skipBtn.onclick = closeAdvertisement;
@@ -1180,3 +1180,4 @@ const TIME_AD_CONFIG = {
     }
   });
 })();
+document.getElementById("tbaCloseBtn")?.click();
