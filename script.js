@@ -630,7 +630,7 @@ const TIME_AD_CONFIG = {
   },
 
   // Fallback image if any photo fails to load
-  fallbackImageUrl: "finaliest.png",
+  fallbackImageUrl: "",
 
   // Advertisement details
   adTitle: "HELLO!! pretty stranger how can I help you?",
@@ -680,7 +680,7 @@ const TIME_AD_CONFIG = {
           alt: "Afternoon photo 1 - bright sunny sky"
         },
         {
-          url: "workspaces/ruwalipofo4/bandipur-sunrise-himalaya-view.jpg",
+          url: "",
           alt: "Afternoon photo 2 - sunlit landscape"
         }
       ]
