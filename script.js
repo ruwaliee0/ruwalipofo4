@@ -556,7 +556,7 @@ window.addEventListener('load', () => {
   window.renderGoogleAuthButton();
 });
 /* ================= PRE-LOGIN ADVERTISEMENT SCRIPT ================= */
-const ENABLE_AD = true; // false banaye paxi ad sidhai bypass hunchha
+const ENABLE_AD = true; 
 
 document.addEventListener("DOMContentLoaded", () => {
     const adScreen = document.getElementById("pre-login-ad");
@@ -620,7 +620,7 @@ const TIME_AD_CONFIG = {
     enabled: true,
     intervalMs: 3000,
     pauseOnHover: true,
-    showCounter: true
+    showCounter: false
   },
 
   // Optional offline folder prefix (set useFolderPrefix: true to prepend folderPath)
@@ -630,76 +630,79 @@ const TIME_AD_CONFIG = {
   },
 
   // Fallback image if any photo fails to load
-  fallbackImageUrl: "img/finaliest.png",
+  fallbackImageUrl: "finaliest.png",
 
   // Advertisement details
   adTitle: "HELLO!! pretty stranger how can I help you?",
   adDescription:
     "I have a solution for your problem. Let's connect and discuss how I can assist you. Click the button below to reach out via WhatsApp.",
-  
+  buttonText: "Visit Now",
+  destinationUrl: "",
+  openInNewTab: true,
 
   // Direct WhatsApp Circle Button Configuration
-  // Enter country code + number WITHOUT '+' or spaces 
+  // Enter country code + number WITHOUT '+' or spaces (10-digit Nepal numbers auto-get 977)
   whatsapp: {
     enabled: true,
-    phoneNumber: "9840883973", 
-    defaultMessage: " I want to connect with you.",
+    phoneNumber: "9840883973",
+    defaultMessage: "I want to connect with you.",
     includeCurrentGreeting: true
   },
 
   // Optional secondary link (leave empty "" to hide)
-  
+  secondaryLinkText: "",
+  secondaryLinkUrl: "",
 
   // Time-period greetings, messages, and 2 photos per period
   periods: {
     morning: {
       label: "Morning",
-      heading: "Good Morning, Pretty Stranger! ",
+      heading: "Good Morning, Pretty Stranger! \u{1F338}",
       message: "Have a beautiful day ahead. Keep smiling and stay happy!",
       photos: [
         {
-          url: "img/finaliest.png",
+          url: "finaliest.png",
           alt: "Morning photo 1 - fresh flowers in soft light"
         },
         {
-          url: "img/finalies.jpg",
+          url: "omom.png",
           alt: "Morning photo 2 - sunrise glow over nature"
         }
       ]
     },
     afternoon: {
       label: "Afternoon",
-      heading: "Good Afternoon, Pretty Stranger! ",
+      heading: "Good Afternoon, Pretty Stranger! \u2600\uFE0F",
       message: "Hope your day is going wonderfully. Have a lovely afternoon!",
       photos: [
         {
-          url: "img/finaliest.png",
+          url: "omom.png",
           alt: "Afternoon photo 1 - bright sunny sky"
         },
         {
-          url: "img/finalies.jpg",
+          url: "finaliest.png",
           alt: "Afternoon photo 2 - sunlit landscape"
         }
       ]
     },
     evening: {
       label: "Evening",
-      heading: "Good Evening, Pretty Stranger! ",
+      heading: "Good Evening, Pretty Stranger! \u{1F305}",
       message: "Relax, smile and enjoy the beautiful moments of your evening!",
       photos: [
         {
-          url: "img/finaliest.png",
+          url: "finaliest.png",
           alt: "Evening photo 1 - warm sunset reflection"
         },
         {
-          url: "img/finalies.jpg",
+          url: "omom.png",
           alt: "Evening photo 2 - golden dusk horizon"
         }
       ]
     },
     night: {
       label: "Night",
-      heading: "Good Night, Pretty Stranger! ",
+      heading: "Good Night, Pretty Stranger! \u{1F319}",
       message: "Sweet dreams, sleep peacefully and have a wonderful night!",
       photos: [
         {
@@ -810,12 +813,10 @@ const TIME_AD_CONFIG = {
       failedUrls.add(src);
       const fallback = resolvePhotoUrl(TIME_AD_CONFIG.fallbackImageUrl);
       if (fallback && src !== fallback && !failedUrls.has(fallback)) {
-        imageEl.onerror = function onFallbackError() {
-          if (mediaWrapper) mediaWrapper.style.display = "none";
-        };
+        imageEl.onerror = null;
         imageEl.src = fallback;
-      } else if (mediaWrapper) {
-        mediaWrapper.style.display = "none";
+      } else {
+        imageEl.onerror = null;
       }
     };
     imageEl.src = src;
@@ -906,11 +907,20 @@ const TIME_AD_CONFIG = {
     return "night";
   }
 
+  function normalizeWhatsappNumber(rawPhone) {
+    let digits = String(rawPhone || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.length === 10 && digits.startsWith("9")) {
+      digits = `977${digits}`;
+    }
+    return digits;
+  }
+
   function buildWhatsappUrl(periodKey) {
     const waCfg = TIME_AD_CONFIG.whatsapp;
     if (!waCfg || !waCfg.enabled) return "";
 
-    const digitsOnly = String(waCfg.phoneNumber || "").replace(/\D/g, "");
+    const digitsOnly = normalizeWhatsappNumber(waCfg.phoneNumber);
     if (!digitsOnly) return "";
 
     const periodCfg = TIME_AD_CONFIG.periods[periodKey];
@@ -985,12 +995,15 @@ const TIME_AD_CONFIG = {
   }
 
   function populateStaticAdFields() {
-    if (adTitleEl) adTitleEl.textContent = TIME_AD_CONFIG.adTitle;
-    if (adDescEl) {
-      adDescEl.textContent = TIME_AD_CONFIG.adDescription;
-      adDescEl.style.display = TIME_AD_CONFIG.adDescription.trim() ? "" : "none";
+    if (adTitleEl) {
+      adTitleEl.textContent = TIME_AD_CONFIG.adTitle || "";
+      adTitleEl.style.display = adTitleEl.textContent.trim() ? "" : "none";
     }
-    if (ctaBtnEl) ctaBtnEl.textContent = TIME_AD_CONFIG.buttonText;
+    if (adDescEl) {
+      adDescEl.textContent = TIME_AD_CONFIG.adDescription || "";
+      adDescEl.style.display = adDescEl.textContent.trim() ? "" : "none";
+    }
+    if (ctaBtnEl) ctaBtnEl.textContent = TIME_AD_CONFIG.buttonText || "Visit Now";
 
     const target = TIME_AD_CONFIG.openInNewTab ? "_blank" : "_self";
     const hasMainUrl =
