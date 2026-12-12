@@ -680,8 +680,7 @@ const TIME_AD_CONFIG = {
           alt: "Afternoon photo 1 - bright sunny sky"
         },
         {
-          url: "",
-          alt: "Afternoon photo 2 - sunlit landscape"
+         
         }
       ]
     },
