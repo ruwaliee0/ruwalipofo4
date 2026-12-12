@@ -1180,4 +1180,3 @@ const TIME_AD_CONFIG = {
     }
   });
 })();
-document.getElementById("tbaCloseBtn")?.click();
